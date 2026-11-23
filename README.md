@@ -6,6 +6,12 @@ A batch ELT pipeline on AWS and Snowflake. A scheduled Lambda pulls hourly weath
 
 > Part of my portfolio at **[devanshi4.github.io](https://devanshi4.github.io)**
 
+## Highlights
+
+- **Safe to re-run at every layer:** S3 overwrites, `COPY INTO` skips loaded files, and dbt keeps only the latest version of each hour.
+- **Incremental by design:** the fact table only processes new rows, so run time stays flat as history grows.
+- **Nested JSON to a star schema:** parallel hourly arrays become one clean row per city per hour, tested between layers.
+
 ---
 
 ## The problem
