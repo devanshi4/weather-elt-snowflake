@@ -1,3 +1,4 @@
+"""AWS Lambda handler, triggered daily by EventBridge: pull hourly weather per city into S3."""
 import json
 import os
 import datetime
@@ -28,6 +29,7 @@ def fetch_weather(city):
 
 
 def upload_to_s3(city_name, data, pull_date):
+    # Date/city partitioned key; re-running a day overwrites instead of duplicating.
     key = f"raw/weather/pull_date={pull_date}/city={city_name}.json"
     s3.put_object(Bucket=S3_BUCKET, Key=key, Body=json.dumps(data),
                   ContentType="application/json")

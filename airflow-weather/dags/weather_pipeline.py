@@ -1,8 +1,11 @@
+"""Daily load: copy new raw JSON from the S3 stage into Snowflake, then build and test the dbt models."""
 from airflow import DAG
 from airflow.providers.snowflake.operators.snowflake import SQLExecuteQueryOperator
 from airflow.operators.bash import BashOperator
 from datetime import datetime
 
+# COPY INTO skips files it has already loaded, so re-running the DAG never double-loads.
+# METADATA$FILENAME keeps the source path, which is where the city name comes from.
 COPY_INTO_SQL = """
 COPY INTO WEATHER_DB.RAW.WEATHER_RAW (raw_json, source_file)
   FROM (
@@ -27,6 +30,8 @@ with DAG(
         sql=COPY_INTO_SQL,
     )
 
+    # Placeholders for now: dbt runs from its own container (see docker-compose.yml).
+    # Next step is calling that container from these tasks.
     dbt_run = BashOperator(
         task_id="dbt_run",
         bash_command="echo 'STEP 2: Running dbt transformations...'",

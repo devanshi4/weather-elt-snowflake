@@ -11,7 +11,7 @@ with raw_data as (
 flattened as (
 
     select
-        -- city isn't inside the JSON — we recover it from the file path
+        -- The API response has no city field, so it comes from the S3 file path (city=<name>.json).
         split_part(split_part(raw_data.source_file, 'city=', 2), '.json', 1) as city,
 
         raw_data.raw_json:latitude::float   as latitude,
@@ -19,11 +19,11 @@ flattened as (
         raw_data.raw_json:timezone::string  as timezone,
         raw_data.loaded_at as loaded_at,
 
-        -- flatten turns the time array into one row per hour, giving us an index
+        -- One row per hour: flatten the time array and keep its index.
         each_hour.index                as hour_index,
         each_hour.value::timestamp_ntz as observed_at,
 
-        -- use that index to grab the matching element from each parallel array
+        -- Each measure is a parallel array, so the same index picks the matching hour.
         raw_data.raw_json:hourly:temperature_2m[each_hour.index]::float       as temperature_c,
         raw_data.raw_json:hourly:relative_humidity_2m[each_hour.index]::float as humidity_pct,
         raw_data.raw_json:hourly:wind_speed_10m[each_hour.index]::float       as wind_speed,
