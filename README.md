@@ -55,7 +55,7 @@ flowchart LR
 
 You need Docker, an AWS account with an S3 bucket, and a Snowflake account set up for key-pair authentication.
 
-1. Create a `.env` file with `S3_BUCKET`, `AWS_REGION` and the `SNOWFLAKE_*` variables referenced in `dbt/profiles.yml`.
+1. Copy `.env.example` to `.env` and fill in `S3_BUCKET`, `AWS_REGION` and the `SNOWFLAKE_*` settings.
 2. Put your Snowflake private key at `keys/rsa_key.p8`. This folder is git-ignored.
 3. Pull today's data into S3 without deploying the Lambda:
 
@@ -81,7 +81,7 @@ You need Docker, an AWS account with an S3 bucket, and a Snowflake account set u
 ├── lambda_function.py          # Lambda extractor: API -> S3
 ├── api.py                      # Same extractor, runnable locally
 ├── airflow-weather/
-│   ├── dags/weather_pipeline.py  # COPY INTO, then dbt steps
+│   ├── dags/weather_pipeline.py  # daily COPY INTO from S3
 │   └── docker-compose.yaml
 ├── dbt/
 │   ├── models/staging/         # stg_weather: flattens the raw JSON
@@ -92,7 +92,7 @@ You need Docker, an AWS account with an S3 bucket, and a Snowflake account set u
 
 ## Status and next steps
 
-- The DAG loads raw data into Snowflake. dbt currently runs from its own container. The DAG's dbt steps are placeholders, and wiring them to that container is the next step.
+- Trigger the dbt container from the DAG, so loading, transforming and testing run as one scheduled job. Today the DAG loads Snowflake and dbt runs from its own container.
 - Add source freshness checks so a missed Lambda run raises an alert.
 - Define the Lambda, EventBridge rule and S3 bucket in Terraform instead of setting them up by hand.
 
